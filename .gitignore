@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 가상환경
+.venv/
+venv/
+env/
+
+# PyInstaller 빌드 산출물 및 배포 패키지
+build/
+dist/
+*.spec
+release_win/
+auto-print-*.zip
+*.dmg
+
+# Windows 번들 바이너리 (GitHub Actions 빌드 시 자동 다운로드)
+resources/bin/SumatraPDF.exe
+resources/icons/
+
+# 환경변수 및 로컬 데이터/로그
+.env
+.env.local
+*.log
+data/
+uploads/
+
+# OS 및 에디터
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 로컬 설정 및 임시 파일
+settings.json
+.wip
+.commit_msg
+
+# 내부 운영/AI 표준화 문서 (원격 커밋 제외)
+GEMINI.md
+.masterops-docs.lock
+docs/

@@ -1,0 +1,66 @@
+name: Build Auto Print (macOS & Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -v
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download SumatraPDF Portable (64-bit)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path resources/bin | Out-Null
+          $zipUrl = "https://www.sumatrapdfreader.org/dl/rel/3.5.2/SumatraPDF-3.5.2-64.zip"
+          Invoke-WebRequest -Uri $zipUrl -OutFile sumatra.zip
+          Expand-Archive -Path sumatra.zip -DestinationPath sumatra_tmp -Force
+          $exe = Get-ChildItem -Path sumatra_tmp -Filter "SumatraPDF*.exe" | Select-Object -First 1
+          Copy-Item -Path $exe.FullName -Destination "resources/bin/SumatraPDF.exe"
+          Remove-Item -Recurse -Force sumatra.zip, sumatra_tmp
+      - name: Build Windows executable and versioned ZIP
+        run: python build_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-print-windows
+          path: dist/auto-print-*-windows.zip
+
+  build-macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build macOS app bundle and versioned ZIP
+        run: python build_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-print-macos
+          path: dist/auto-print-*-macos.zip
